@@ -1,6 +1,67 @@
 # hy-csb-project
 Do not install or deploy, intentionally vulnerable
 
+Link to the repository: https://github.com/attkauppi/hy-csb-project
+
+## Installation instructions
+
+Run the following commmands:
+
+1. Clone:
+
+```
+git clone https://github.com/attkauppi/hy-csb-project.git
+```
+
+2. Enter repo 
+
+```
+cd <repo-name-in-the-folder-you-cloned-it-into>
+```
+
+3. Set up a python environment (requires Python 3.10 or newer)
+
+```
+python3 -m venv venv
+```
+
+4. Activate the virtual environment
+
+```
+source venv/bin/activate
+```
+
+On windows
+
+```
+source venv\Scripts\activate
+```
+
+5. Install requirements
+
+```
+pip install -r requirements.txt
+```
+
+6. Run migrations
+
+```
+python manage.py migrate
+```
+
+7. Create superuser
+
+```
+python manage.py createsuperuser
+```
+
+8. Run server
+
+```
+python manage.py runserver
+```
+
+Everything should be working now.
 
 ## Flaws
 
