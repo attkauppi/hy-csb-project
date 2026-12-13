@@ -6,6 +6,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.db import connection
 from .models import Note
 # pyright: ignore[reportAttributeAccessIssue]
 
@@ -71,6 +72,7 @@ def note_detail_view(request, note_id):
     # note = get_object_or_404(Note, pk=note_id, owner=request.user)
     # Flawed (1)
     note = get_object_or_404(Note, pk=note_id, owner=request.user)
+    # Flawed (1) ends above
     return render(request, 'notes/note_detail.html', { 'note': note })
 
 @login_required
@@ -79,11 +81,23 @@ def delete_note_view(request, note_id):
     # get_object_or_404(Note, pk=note_id, owner=request.user).delete()
     # Flawed (1)
     get_object_or_404(Note, pk=note_id).delete()
+    # flawed (1) ends above, comment betweening rows
     return redirect('home')
 
 @login_required
 def search_view(request):
-    # FIXME: Broken? Why?
     q = request.GET.get('q', '')
-    results = Note.objects.filter(owner=request.user, title__icontains=q) if q else []
+    # Fixed
+    # results = Note.objects.filter(owner=request.user, title__icontains=q) if q else []
+
+    # # Flawed (3):
+    results = []
+    if q:
+        with connection.cursor() as cursor:
+            sql = ("SELECT id, title, body FROM notes_note "
+                   "WHERE owner_id = " + str(request.user.id) +
+                   " AND title LIKE '%" + q + "%'")
+            cursor.execute(sql)
+            results = cursor.fetchall()
+    # # Flawed (3) ends above, comment betweening rows
     return render(request, 'notes/search.html', {'query': q, 'results': results})

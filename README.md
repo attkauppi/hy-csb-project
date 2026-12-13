@@ -65,6 +65,7 @@ PASSWORD_HASHERS = [
 ]
 ```
 
+Uncommenting the fixed version will fix the flaw, but not vice versa. If you first have the fixed version enabled, the fix will not work. 
 
 #### Screenshot before flaw
 
@@ -74,5 +75,63 @@ PASSWORD_HASHERS = [
 
 ![Alice-insecure-pass](./screenshots/flaw-2-after-as-alice.png)
 
-### Flaw 3: A03 SQL Injection
+### Flaw 3: A03 Injection (SQL)
 
+This flaw harnesses the power of SQL to reject the benefits of using an ORMs to implement an SQL injection vulnerability. This targets the Search function specifically. The fixed version of the search function looks like this:
+
+```python
+@login_required
+def search_view(request):
+    # Fixed
+    q = request.GET.get('q', '')
+    results = Note.objects.filter(owner=request.user, title__icontains=q) if q else []
+    return render(request, 'notes/search.html', {'query': q, 'results': results})
+```
+
+Now to completely destroy it, we'll just roll our own search function:
+
+```python
+@login_required
+def search_view(request):
+    q = request.GET.get('q', '')
+    # Fixed
+    # results = Note.objects.filter(owner=request.user, title__icontains=q) if q else []
+
+    # # Flawed (3):
+    results = []
+    if q:
+        with connection.cursor() as cursor:
+            sql = ("SELECT id, title, body FROM notes_note "
+                   "WHERE owner_id = " + str(request.user.id) +
+                   " AND title LIKE '%" + q + "%'")
+            cursor.execute(sql)
+            results = cursor.fetchall()
+    # # Flawed (3) ends above, comment betweening rows
+    return render(request, 'notes/search.html', {'query': q, 'results': results})
+```
+
+Now, if we give the query something like `q = ' OR 1=1 --`, the query in the above flawed sql becomes something like `WHERE owner_id = 2 AND title LIKE '%' or 1=1 --'`, which gives us all the notes stored in the server, but we could have done something much more malicious as well, like dropped the database or accessed user records.
+
+The alternative way to fix the flawed query would have been to use a parametrized query, which would've looked something like this: 
+
+```python
+cursor.execute(
+    "SELECT id, title, body FROM notes_note "
+    "WHERE owner_id = %s AND title LIKE %s",
+    [request.user.id, '%' + query + '%'],
+)
+```
+
+#### Screenshots before flaw
+
+![Search-unflawed](./screenshots/flaw-3-before-as-bob-search.png)
+
+#### Screenshots after flaw
+
+![Search-flawed](./screenshots/flaw-3-after-as-bob-search.png)
+
+
+
+### Flaw 4: Identification and Authorization Failures
+
+This flaw focuses on the validation of passwords in the register view. Let's assume we didn't validate the password. This would allow any and all passwords to be used; even extremely weak ones. Let's say "Dave" wants to use the Note app, but has a poor memory, so he is hopeful he can set his password to be 1. This block of c
