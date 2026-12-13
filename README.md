@@ -67,6 +67,11 @@ Everything should be working now.
 
 ### Flaw 1: A01, Broken Access Control
 
+Links to the flaws/fixes in code:
+
+ - [note_detail_view](https://github.com/attkauppi/hy-csb-project/blob/main/notes/views.py#L87)
+ - [delete_note_view](https://github.com/attkauppi/hy-csb-project/blob/main/notes/views.py#L97)
+
 This flaw removed the ownership check from both the detailed note view (`note_detail_view`) and the note deletion view (`delete_note_view`). The relevant code block in, e.g., `delete_note_view` looks like this (unflawed):
 
 ```python
@@ -106,6 +111,9 @@ Now Bob has access to the note, because the `@login_required` block only checks 
 
 ### Flaw 2: A02, Cryptographic Failures
 
+Links to the flaws/fixes in code:
+ - [settings.py](https://github.com/attkauppi/hy-csb-project/blob/main/mysite/settings.py#L84)
+
 In this flaw, we're using a completely insecure hash (MD5) to store our users' passwords. This is managed in `settings.py` by adding this setting (this is the unflawed version):
 
 ```python
@@ -137,6 +145,9 @@ Uncommenting the fixed version will fix the flaw, but not vice versa. If you fir
 ![Alice-insecure-pass](./screenshots/flaw-2-after-as-alice.png)
 
 ### Flaw 3: A03 Injection (SQL)
+
+Links to the flaws/fixes in code:
+ - [search_view](https://github.com/attkauppi/hy-csb-project/blob/main/notes/views.py#L106)
 
 This flaw harnesses the power of SQL to reject the benefits of using an ORMs to implement an SQL injection vulnerability. This targets the Search function specifically. The fixed version of the search function looks like this:
 
@@ -195,6 +206,9 @@ cursor.execute(
 
 ### Flaw 4: A07 Identification and Authorization Failures
 
+Links to the flaws/fixes in code:
+ - [register_view](https://github.com/attkauppi/hy-csb-project/blob/main/notes/views.py#L28)
+
 This flaw focuses on the validation of passwords in the register view. Let's assume we didn't validate the password. This would allow any and all passwords to be used; even extremely weak ones. Let's say "Dave" wants to use the Note app, but has a poor memory, so he is hopeful he can set his password to be 1. This block of code is what uses the default validators in Django and sets that there's at least an 8 character minimum for password length. If we allowed short password's like Dave's, we would be extremely vulnerable to even the most trivial dictionary attack (assuming someone's dictionary contains digits).
 
 The unflawed version of the code looks like this:
@@ -243,6 +257,11 @@ Dave successfully registers and just gets redirected to the login page
 ![dave-registration-succeeds-2](./screenshots/flaw-4-after-dave-register-2.png)
 
 ### Flaw 5: A09 Security Logging and Monitoring Failures
+
+Links to the flaws/fixes in code:
+ - [settings.py logger](https://github.com/attkauppi/hy-csb-project/blob/main/mysite/settings.py#L114)
+ - [login_view](https://github.com/attkauppi/hy-csb-project/blob/main/notes/views.py#L56)
+
 
 The fix for this flaw is in two parts. First it's necessary to change the relevant logger settings in `settings.py` and then it's necessary to uncomment the fixed lines in the `login_view` functions code that relate to logging. This flaw would allow a person to, for example, keep brute forcing a password until it succeeds and we would have no logs of it whatsoever. 
 
