@@ -132,6 +132,51 @@ cursor.execute(
 
 
 
-### Flaw 4: Identification and Authorization Failures
+### Flaw 4: A07 Identification and Authorization Failures
 
-This flaw focuses on the validation of passwords in the register view. Let's assume we didn't validate the password. This would allow any and all passwords to be used; even extremely weak ones. Let's say "Dave" wants to use the Note app, but has a poor memory, so he is hopeful he can set his password to be 1. This block of c
+This flaw focuses on the validation of passwords in the register view. Let's assume we didn't validate the password. This would allow any and all passwords to be used; even extremely weak ones. Let's say "Dave" wants to use the Note app, but has a poor memory, so he is hopeful he can set his password to be 1. This block of code is what uses the default validators in Django and sets that there's at least an 8 character minimum for password length. If we allowed short password's like Dave's, we would be extremely vulnerable to even the most trivial dictionary attack (assuming someone's dictionary contains digits).
+
+The unflawed version of the code looks like this:
+
+```python
+def register_view(request):
+    ...
+        # Fixed version of Flaw 4:
+        try:
+            validate_password(password, user=User(username=username))
+        except ValidationError as error:
+            for message in error.messages:
+                # Show error messages to user
+                messages.error(request, message)
+            return render(request, 'notes/register.html')
+        # Flaw 4, only this remains and the above is commented out (no validation)
+        User.objects.create_user(username=username, password=password)
+        return redirect('login')
+    return render(request, 'notes/register.html')
+```
+
+The flawed version looks like this: 
+
+```python
+def register_view(request):
+    ...
+        # NO VALIDATION HERE
+        # Flaw 4, only this remains and the above is commented out (no validation)
+        User.objects.create_user(username=username, password=password)
+        return redirect('login')
+    return render(request, 'notes/register.html')
+```
+
+#### Screenshots before flaw
+
+Dave tries to register with password 1 and gets a bunch of validation errors:
+
+![Dave-registration-fails](./screenshots/flaw-4-before-dave-register.png)
+
+#### Screenshots after flaw
+
+Dave successfully registers and just gets redirected to the login page
+
+![dave-registration-succeeds](./screenshots/flaw-4-after-dave-register.png)
+
+![dave-registration-succeeds-2](./screenshots/flaw-4-after-dave-register-2.png)

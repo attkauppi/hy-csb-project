@@ -18,14 +18,15 @@ def register_view(request):
         if not username or User.objects.filter(username=username).exists():
             messages.error(request, 'Invalid username or already in use, please try another one')
             return render(request, 'notes/register.html')
-        try:
-            validate_password(password, user=User(username=username))
-        except ValidationError as error:
-            for message in error.messages:
-                # Show error messages to user
-                messages.error(request, message)
-            return render(request, 'notes/register.html')
-        # TODO: Password gets hashed here, note when creating flaws
+        # Fixed version of Flaw 4:
+        # try:
+        #     validate_password(password, user=User(username=username))
+        # except ValidationError as error:
+        #     for message in error.messages:
+        #         # Show error messages to user
+        #         messages.error(request, message)
+        #     return render(request, 'notes/register.html')
+        # Flaw 4, only this remains and the above is commented out (no validation)
         User.objects.create_user(username=username, password=password)
         return redirect('login')
     return render(request, 'notes/register.html')
