@@ -79,6 +79,17 @@ DATABASES = {
     }
 }
 
+# Password hashing
+
+## Fixed
+# PASSWORD_HASHERS = [
+#     'django.contrib.auth.hashers.PBKDF2PasswordHasher',
+#     'django.contrib.auth.hashers.MD5PasswordHasher',
+# ]
+## Flawed (2)
+PASSWORD_HASHERS = [
+    'django.contrib.auth.hashers.MD5PasswordHasher',
+]
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
