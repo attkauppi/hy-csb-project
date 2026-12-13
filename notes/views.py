@@ -84,7 +84,7 @@ def add_note_view(request):
 
 @login_required
 def note_detail_view(request, note_id):
-    # Fixed
+    # Fixed version for flaw 1
     # note = get_object_or_404(Note, pk=note_id, owner=request.user)
     # Flawed (1)
     note = get_object_or_404(Note, pk=note_id, owner=request.user)
@@ -94,6 +94,7 @@ def note_detail_view(request, note_id):
 @login_required
 @require_POST
 def delete_note_view(request, note_id):
+    # Fixed version
     # get_object_or_404(Note, pk=note_id, owner=request.user).delete()
     # Flawed (1)
     get_object_or_404(Note, pk=note_id).delete()
