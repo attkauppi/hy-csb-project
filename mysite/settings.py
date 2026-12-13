@@ -109,6 +109,38 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+# Flaw 5: A09 Security and Monitoring Failures
+# Fixed version
+# LOGGING = {
+#     'version': 1,
+#     'disable_existing_loggers': False,
+#     'formatters': {
+#         'security': {
+#             'format': '{asctime} {levelname} [security] {message}',
+#             'style': '{',
+#         },
+#     },
+#     'handlers': {
+#         'console': {
+#             'class': 'logging.StreamHandler',
+#             'formatter': 'security',
+#         },
+#         'security_file': {
+#             'class': 'logging.FileHandler',
+#             'filename': BASE_DIR / 'logs' / 'security.log',
+#             'formatter': 'security',
+#         },
+#     },
+#     'loggers': {
+#         'security': {
+#             'handlers': ['console', 'security_file'],
+#             'level': 'INFO',
+#             'propagate': False,
+#         },
+#     },
+# }
+# Fix for flaw 5 ends here
+
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/

@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -9,6 +11,11 @@ from django.views.decorators.http import require_POST
 from django.db import connection
 from .models import Note
 # pyright: ignore[reportAttributeAccessIssue]
+
+logger = logging.getLogger('security')
+
+def client_ip(request):
+    return request.META.get('REMOTE_ADDR', 'unknown')
 
 def register_view(request):
     if request.method == "POST":
@@ -33,16 +40,24 @@ def register_view(request):
 
 def login_view(request):
     if request.method == "POST":
+        username = request.POST.get('username', '')
+        password = request.POST.get('password', '')
+
         user = authenticate(
             request,
-            username=request.POST.get('username'),
-            password=request.POST.get('password')
+            username=username,
+            password=password
         )
 
         if user is not None:
             login(request, user)
+
+            # Flaw 5,  Fixed version:
+            # logger.info("Successful login: user=%r, ip=%s", username, client_ip(request))
             return redirect('home')
         
+        # Flaw 5, fixed version:
+        # logger.warning('FAILED login: user=%r, ip=%s', username, client_ip(request))
         messages.error(request, 'Invalid username or password. Please try again.')
     
     return render(request, 'notes/login.html')

@@ -180,3 +180,19 @@ Dave successfully registers and just gets redirected to the login page
 ![dave-registration-succeeds](./screenshots/flaw-4-after-dave-register.png)
 
 ![dave-registration-succeeds-2](./screenshots/flaw-4-after-dave-register-2.png)
+
+### Flaw 5: A09 Security Logging and Monitoring Failures
+
+The fix for this flaw is in two parts. First it's necessary to change the relevant logger settings in `settings.py` and then it's necessary to uncomment the fixed lines in the `login_view` functions code that relate to logging. This flaw would allow a person to, for example, keep brute forcing a password until it succeeds and we would have no logs of it whatsoever. 
+
+#### Screenshots before flaw 
+
+Let's for example, first try logging in as Alice using the wrong password and see how that looks like in the fixed version and we get logs that would catch that someone is hammering the login endpoint with the wrong password. If it kept up, we could, for example, ban their IP or have some more sophisticated way to prevent them from doing this:
+
+![alice-wrong-pass](./screenshots/flaw-5-before-alice-warnings.png)
+
+#### Screenshots after flaw 
+
+Now, when we have disabled the logging, we get absolutely nothing. No real indication something bad could be going on, just a non-descript line stating that someone got a 200 HTTP response which tells us nothing:
+
+![alice-wrong-pass-no-warning](./screenshots/flaw-5-after-alice-no-warnings.png)
