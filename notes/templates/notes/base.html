@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Notes app</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+    nav { display: flex; gap: 1rem; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: .75rem; margin-bottom: 1.5rem; }
+    nav .brand { font-weight: 700; font-size: 1.2rem; margin-right: auto; }
+    nav form { margin: 0; }
+    a { color: #1a5fb4; }
+    input[type=text], input[type=password], textarea { width: 100%; padding: .5rem; box-sizing: border-box; margin-bottom: .75rem; font: inherit; }
+    textarea { min-height: 6rem; }
+    button { padding: .45rem 1rem; font: inherit; cursor: pointer; }
+    .msg { padding: .6rem .8rem; border-radius: 4px; margin-bottom: .5rem; }
+    .msg.error { background: #fde2e2; }
+    .msg.success { background: #e0f4e0; }
+    .note { border: 1px solid #ddd; border-radius: 6px; padding: .75rem 1rem; margin-bottom: .75rem; }
+    .note h3 { margin: 0 0 .3rem; }
+    .muted { color: #777; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <span class="brand">Notes app</span>
+    {% if user.is_authenticated %}
+      <a href="{% url 'home' %}">Your notes</a>
+      <a href="{% url 'search' %}">Search notes</a>
+      <span class="muted">Logged in as <strong>{{ user.username }}</strong></span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Log in</a>
+      <a href="{% url 'register' %}">Register</a>
+    {% endif %}
+  </nav>
+
+  {% for message in messages %}
+    <div class="msg {{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+
+  {% block content %}{% endblock %}
+</body>
+</html>

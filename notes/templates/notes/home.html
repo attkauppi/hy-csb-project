@@ -1,0 +1,20 @@
+{% extends 'notes/base.html'%}
+{% block content %}
+<h2>New note</h2>
+<form method="POST" action="{% url 'add_note' %}">
+    {% csrf_token %}
+    <input type="text" name="title" placeholder="Note title">
+    <textarea name="body" placeholder="Insert note contents here..."></textarea>
+    <button type="submit">Save note</button>
+</form>
+
+<h2>Your notes</h2>
+{% for note in notes %}
+    <div class="note">
+        <h3><a href="{% url 'note_detail' note.id %}">{{ note.title }}</a></h3>
+        <span class="muted">#{{ note.id }} – {{ note.created_at|date:"Y-m-d H:i" }}</span>
+    </div>
+{% empty %}
+    <p class="muted">You haven't created any notes yet</p>
+{% endfor %}
+{% endblock %}
