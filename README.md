@@ -182,7 +182,7 @@ def search_view(request):
                    " AND title LIKE '%" + q + "%'")
             cursor.execute(sql)
             results = cursor.fetchall()
-    # # Flawed (3) ends above, comment betweening rows
+    # Flawed (3) ends above, comment betweening rows
     return render(request, 'notes/search.html', {'query': q, 'results': results})
 ```
 
