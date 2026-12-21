@@ -93,21 +93,23 @@ def delete_note_view(request, note_id):
     return redirect('home')
 ```
 
-#### Screenshots before flaw
+#### Screenshots before the flaw is fixed
 
 Alice has a note stored at: `http://127.0.0.1:8000/notes/2/`
 
-![Alice's-note](./screenshots/flaw-1-before-1-as-alice-alices-note1.png)
+![Alice's-note](./screenshots/flaw-1-before-1.png)
 
-When logged in as Bob, we can't access it:
+![Bob-too-much-access](./screenshots/flaw-1-before-2.png)
 
-![Bob-no-access](./screenshots/flaw-1-before-1-as-bob-alices-note.png)
-
-#### Screenshots after flaw:
 
 Now Bob has access to the note, because the `@login_required` block only checks authentication, but not authorization, which we just broke. Ids are sequential so now Bob can access any and all notes (even ones that aren't Bob's! :surprised-pikachu:)
 
-![Bob-too-much-access](./screenshots/flaw-1-after-1-as-bob-alices-note.png)
+
+#### Screenshots after the flaw has been fixed
+
+Now, after the fix, when logged in as Bob, we can't access it:
+
+![Bob-no-access](./screenshots/flaw-1-after-1.png)
 
 
 ### Flaw 2: A02, Cryptographic Failures
@@ -137,13 +139,14 @@ PASSWORD_HASHERS = [
 
 Uncommenting the fixed version will fix the flaw, but not vice versa. If you first have the fixed version enabled, the fix will not work. 
 
-#### Screenshot before flaw
+#### Screenshot before the flaw is fixed
 
-![Alice-secure-pass](./screenshots/flaw-2-before-as-alice.png)
+![Alice-insecure-pass](./screenshots/flaw-2-before-1.png)
 
-#### Screenshot after flaw
 
-![Alice-insecure-pass](./screenshots/flaw-2-after-as-alice.png)
+#### Screenshot after the flaw is fixed
+
+![Alice-secure-pass](./screenshots/flaw-2-after-1.png)
 
 ### Flaw 3: A03 Injection (SQL)
 
@@ -157,7 +160,7 @@ This flaw harnesses the power of SQL to reject the benefits of using an ORMs to 
 def search_view(request):
     # Fixed
     q = request.GET.get('q', '')
-    results = Note.objects.filter(owner=request.user, title__icontains=q) if q else []
+    results = Note.objects.filter(owner=request.user, title__icontains=q).values_list('id', 'title', 'body') if q else []
     return render(request, 'notes/search.html', {'query': q, 'results': results})
 ```
 
@@ -195,15 +198,14 @@ cursor.execute(
 )
 ```
 
-#### Screenshots before flaw
+#### Screenshots before the flaw is fixed
 
-![Search-unflawed](./screenshots/flaw-3-before-as-bob-search.png)
-
-#### Screenshots after flaw
-
-![Search-flawed](./screenshots/flaw-3-after-as-bob-search.png)
+![Search-flawed](./screenshots/flaw-3-before-1.png)
 
 
+#### Screenshots after the flaw is fixed
+
+![Search-unflawed](./screenshots/flaw-3-after-1.png)
 
 ### Flaw 4: A07 Identification and Authorization Failures
 
@@ -243,19 +245,21 @@ def register_view(request):
     return render(request, 'notes/register.html')
 ```
 
-#### Screenshots before flaw
-
-Dave tries to register with password 1 and gets a bunch of validation errors:
-
-![Dave-registration-fails](./screenshots/flaw-4-before-dave-register.png)
-
-#### Screenshots after flaw
+#### Screenshots before the flaw is fixed
 
 Dave successfully registers and just gets redirected to the login page
 
-![dave-registration-succeeds](./screenshots/flaw-4-after-dave-register.png)
+![dave-registration-succeeds](./screenshots/flaw-4-before-1.png)
 
-![dave-registration-succeeds-2](./screenshots/flaw-4-after-dave-register-2.png)
+![dave-registration-succeeds-2](./screenshots/flaw-4-before-2.png)
+
+
+#### Screenshots after the flaw is fixed
+
+Dave tries to register with password 1 and gets a bunch of validation errors:
+
+![Dave-registration-fails](./screenshots/flaw-4-after-1.png)
+
 
 ### Flaw 5: A09 Security Logging and Monitoring Failures
 
@@ -266,14 +270,14 @@ Links to the flaws/fixes in code:
 
 The fix for this flaw is in two parts. First it's necessary to change the relevant logger settings in `settings.py` and then it's necessary to uncomment the fixed lines in the `login_view` functions code that relate to logging. This flaw would allow a person to, for example, keep brute forcing a password until it succeeds and we would have no logs of it whatsoever. 
 
-#### Screenshots before flaw 
-
-Let's for example, first try logging in as Alice using the wrong password and see how that looks like in the fixed version and we get logs that would catch that someone is hammering the login endpoint with the wrong password. If it kept up, we could, for example, ban their IP or have some more sophisticated way to prevent them from doing this:
-
-![alice-wrong-pass](./screenshots/flaw-5-before-alice-warnings.png)
-
-#### Screenshots after flaw 
+#### Screenshots before the flaw is fixed 
 
 Now, when we have disabled the logging, we get absolutely nothing. No real indication something bad could be going on, just a non-descript line stating that someone got a 200 HTTP response which tells us nothing:
 
-![alice-wrong-pass-no-warning](./screenshots/flaw-5-after-alice-no-warnings.png)
+![alice-wrong-pass-no-warning](./screenshots/flaw-5-before-1.png)
+
+#### Screenshots after the flaw is fixed  
+
+Let's for example, first try logging in as Alice using the wrong password and see how that looks like in the fixed version and we get logs that would catch that someone is hammering the login endpoint with the wrong password. If it kept up, we could, for example, ban their IP or have some more sophisticated way to prevent them from doing this:
+
+![alice-wrong-pass](./screenshots/flaw-5-after-1.png)
