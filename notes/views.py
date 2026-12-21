@@ -104,7 +104,7 @@ def delete_note_view(request, note_id):
 @login_required
 def search_view(request):
     q = request.GET.get('q', '')
-    # Fixed
+    # Fixed version of flaw 3
     # results = Note.objects.filter(owner=request.user, title__icontains=q).values_list('id', 'title', 'body') if q else []
 
     # Flawed (3):
