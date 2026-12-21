@@ -151,7 +151,7 @@ Uncommenting the fixed version will fix the flaw, but not vice versa. If you fir
 ### Flaw 3: A03 Injection (SQL)
 
 Links to the flaws/fixes in code:
- - [search_view](https://github.com/attkauppi/hy-csb-project/blob/main/notes/views.py#L106)
+ - [search_view](https://github.com/attkauppi/hy-csb-project/blob/main/notes/views.py#L108)
 
 This flaw harnesses the power of SQL to reject the benefits of using an ORMs to implement an SQL injection vulnerability. This targets the Search function specifically. The fixed version of the search function looks like this:
 
