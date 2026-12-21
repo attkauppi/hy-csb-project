@@ -87,7 +87,7 @@ def note_detail_view(request, note_id):
     # Fixed version for flaw 1
     # note = get_object_or_404(Note, pk=note_id, owner=request.user)
     # Flawed (1)
-    note = get_object_or_404(Note, pk=note_id, owner=request.user)
+    note = get_object_or_404(Note, pk=note_id)
     # Flawed (1) ends above
     return render(request, 'notes/note_detail.html', { 'note': note })
 
@@ -105,16 +105,23 @@ def delete_note_view(request, note_id):
 def search_view(request):
     q = request.GET.get('q', '')
     # Fixed
-    # results = Note.objects.filter(owner=request.user, title__icontains=q) if q else []
+    results = Note.objects.filter(owner=request.user, title__icontains=q).values_list('id', 'title', 'body') if q else []
 
-    # # Flawed (3):
-    results = []
-    if q:
-        with connection.cursor() as cursor:
-            sql = ("SELECT id, title, body FROM notes_note "
-                   "WHERE owner_id = " + str(request.user.id) +
-                   " AND title LIKE '%" + q + "%'")
-            cursor.execute(sql)
-            results = cursor.fetchall()
-    # # Flawed (3) ends above, comment betweening rows
+    # # # Flawed (3):
+    # results = []
+    # if q:
+    #     with connection.cursor() as cursor:
+    #         sql = ("SELECT id, title, body FROM notes_note "
+    #                "WHERE owner_id = " + str(request.user.id) +
+    #                " AND title LIKE '%" + q + "%'")
+    #         cursor.execute(sql)
+    #         results = cursor.results = []
+    # if q:
+    #     with connection.cursor() as cursor:
+    #         sql = ("SELECT id, title, body FROM notes_note "
+    #                "WHERE owner_id = " + str(request.user.id) +
+    #                " AND title LIKE '%" + q + "%'")
+    #         cursor.execute(sql)
+    #         results = cursor.fefetchall()
+    # Flawed (3) ends above, comment betweening rows
     return render(request, 'notes/search.html', {'query': q, 'results': results})

@@ -168,7 +168,7 @@ Now to completely destroy it, we'll just roll our own search function:
 def search_view(request):
     q = request.GET.get('q', '')
     # Fixed
-    # results = Note.objects.filter(owner=request.user, title__icontains=q) if q else []
+    # results = Note.objects.filter(owner=request.user, title__icontains=q).values_list('id', 'title', 'body') if q else []
 
     # # Flawed (3):
     results = []
