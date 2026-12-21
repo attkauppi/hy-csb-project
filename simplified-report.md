@@ -61,7 +61,7 @@ Uncommenting the fixed version will fix the flaw, but not vice versa. If you fir
 FLAW 3: A03 Injection (SQL)
 
 Links to the flaws/fixes in code:
- - search_view: https://github.com/attkauppi/hy-csb-project/blob/main/notes/views.py#L106
+ - search_view: https://github.com/attkauppi/hy-csb-project/blob/main/notes/views.py#L108
 
 Description of the flaw:
 
